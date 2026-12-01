@@ -1,0 +1,414 @@
+/* trgnn-ds — les composants : focus, fade, edge, button, icon-button, segmented, pill, row, link-button, link, date, section-head, empty, kbd, bar, menu, enter, tabs, toast, dialog, tag, chip, switch.
+   Assemblé par sync.mjs depuis ~/Projects/trgnn-ds/trgnn-ds/css/components/ :
+   ne pas modifier ici. Seulement des classes `tui-*`, rien de global. */
+
+/* --- Focus : l'anneau entoure tout le contrôle, jamais rogné. Toujours
+   inclus (sync.mjs) : chaque composant qui prend le focus est nommé ici. */
+.tui-focus:focus-visible, :is(.tui-btn, .tui-icon-btn, .tui-segmented > button, .tui-pill, .tui-chip, .tui-switch, .tui-field, .tui-card, .tui-row, .tui-link-btn, .tui-menu-item):focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tui-ring) 60%, transparent);
+}
+/* Une zone qui touche les bords de sa vue (une liste) : l'anneau à l'intérieur. */
+.tui-focus-inset:focus-visible { outline: none; box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--tui-ring) 60%, transparent); }
+/* --- Masqué : `hidden` l'emporte toujours sur le `display` d'un composant du
+   kit (sinon un élément masqué reste là, et ses filets avec lui). Toujours
+   inclus, comme l'anneau. */
+:where([class*="tui-"])[hidden] { display: none !important; }
+
+/* --- Fondu : ce qui continue au-delà du bord d'une zone qui défile se fond,
+   du côté où il reste du contenu et seulement tant qu'il en reste (sous une
+   barre, au bas d'une zone, au bout d'une rangée d'onglets) ; jamais une coupe
+   nette, jamais une ombre. Posé par js/fade.js : `tui-fade` (vertical), `is-x`
+   pour une rangée, `has-more-start` / `-end`. Toujours inclus (sync.mjs),
+   comme l'anneau : les onglets s'en servent. */
+@property --tui-fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --tui-fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.tui-fade { --tui-fade-dir: to bottom; mask-image: linear-gradient(var(--tui-fade-dir), transparent, #000 var(--tui-fade-start), #000 calc(100% - var(--tui-fade-end)), transparent); transition: --tui-fade-start var(--tui-duration) ease, --tui-fade-end var(--tui-duration) ease; }
+.tui-fade.is-x { --tui-fade-dir: to right; }
+.tui-fade.has-more-start { --tui-fade-start: var(--tui-ctl-h); }
+.tui-fade.has-more-end { --tui-fade-end: var(--tui-ctl-h); }
+@media (prefers-reduced-motion: reduce) { .tui-fade { transition: none; } }
+
+/* --- Filet de zone : le filet qui découpe l'espace en zones (une barre sur son contenu, une
+   colonne près d'une autre, un panneau) : centré sur le bord
+   qu'il marque, à moitié de chaque côté, si bien que deux zones qui partagent
+   un bord tracent le même trait au même endroit et qu'il ne s'épaissit
+   jamais. Seulement là où les bords tombent sur des pixels entiers (une barre,
+   des colonnes qui remplissent la fenêtre) ; dans une grille fluide (les
+   sections), chaque filet a un seul propriétaire (sections.css). Dessiné au-dessus
+   du contenu, pour que le fond d'un voisin (une rangée survolée) n'en cache
+   pas la moitié. Côtés : `tui-edges` (tout autour), `tui-edge-t`, `-b`, `-s`
+   (début), `-e` (fin) ; ou `tui-edge` seul, ses côtés posés en CSS
+   (`--tui-edge-e: 1px` sur toutes les colonnes sauf la dernière). Jamais
+   sur une zone qui défile ou qui rogne (overflow) : la moitié qui dépasse y
+   serait coupée ; sur la barre ou la colonne voisine. Le bord d'un contrôle
+   (bouton, champ, chip), qui ne touche jamais un voisin, reste une bordure.
+   Toujours inclus (sync.mjs), comme l'anneau et le fondu : la barre du haut
+   s'en sert. */
+@property --tui-edge-t { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --tui-edge-b { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --tui-edge-s { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --tui-edge-e { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.tui-edges { --tui-edge-t: 1px; --tui-edge-b: 1px; --tui-edge-s: 1px; --tui-edge-e: 1px; }
+.tui-edge-t { --tui-edge-t: 1px; }
+.tui-edge-b { --tui-edge-b: 1px; }
+.tui-edge-s { --tui-edge-s: 1px; }
+.tui-edge-e { --tui-edge-e: 1px; }
+/* Sans poids, pour qu'une zone déjà positionnée (une barre collante, sticky) le reste */
+:where([class*="tui-edge"], .tui-bar.is-top) { position: relative; }
+:is([class*="tui-edge"], .tui-bar.is-top)::after { --tui-edge-t: inherit; --tui-edge-b: inherit; --tui-edge-s: inherit; --tui-edge-e: inherit; content: ""; position: absolute; inset: -.5px; z-index: 1; border: 0 solid var(--tui-line); border-width: var(--tui-edge-t) var(--tui-edge-e) var(--tui-edge-b) var(--tui-edge-s); pointer-events: none; }
+
+/* --- Bouton : 32 px, 8 px de part et d'autre, l'icône avant le libellé.
+   L'action principale prend l'accent (la couleur du texte par défaut). */
+:is(button, a).tui-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--tui-space-m); text-decoration: none;
+  height: var(--tui-ctl-h); padding: 0 var(--tui-ctl-x);
+  border: 1px solid var(--tui-line); border-radius: var(--tui-radius-m);
+  background: var(--tui-bg); box-shadow: none; color: var(--tui-text);
+  font: inherit; font-size: var(--tui-text-m); font-weight: var(--tui-weight-medium); line-height: 1; white-space: nowrap;
+  cursor: pointer; transition: background-color var(--tui-duration) ease, border-color var(--tui-duration) ease;
+}
+:is(button, a).tui-btn:hover { background: var(--tui-hover); }
+:is(button, a).tui-btn.is-primary { border-color: var(--tui-accent); background: var(--tui-accent); color: var(--tui-on-accent); }
+:is(button, a).tui-btn.is-primary:hover { background: color-mix(in srgb, var(--tui-accent) 88%, var(--tui-bg)); }
+:is(button, a).tui-btn:disabled { opacity: .5; cursor: default; }
+/* Petit (28) : dans une barre d'office, dans une rangée ou une ligne de menu ;
+   la même hauteur que le petit bouton-icône. */
+:is(button, a).tui-btn.is-small, .tui-bar :is(button, a).tui-btn { height: var(--tui-bar-ctl); border-radius: var(--tui-radius-s); font-size: var(--tui-text-s); }
+@media (prefers-reduced-motion: reduce) { :is(button, a).tui-btn { transition: none; } }
+
+/* --- Bouton-icône : un carré de 32 px, sans fond ; le survol l'éclaire. */
+:is(button, a).tui-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; text-decoration: none;
+  width: var(--tui-ctl-h); height: var(--tui-ctl-h); padding: 0;
+  border: 0; border-radius: var(--tui-radius-m); background: none; box-shadow: none; color: var(--tui-muted);
+  cursor: pointer; transition: background-color var(--tui-duration) ease, color var(--tui-duration) ease;
+}
+:is(button, a).tui-icon-btn:hover { background: var(--tui-hover); color: var(--tui-text); }
+/* Allumé (une épingle, une étoile, un panneau ouvert) : son icône pleine, de
+   l'accent, sur un fond léger de l'accent. L'accent des outils est la
+   couleur du texte ; dans Obsidian, celui du thème (obsidian.css). */
+:is(button, a).tui-icon-btn:is(.is-active, [aria-pressed="true"]) { background: color-mix(in srgb, var(--tui-accent) 14%, transparent); color: var(--tui-accent); }
+:is(button, a).tui-icon-btn:is(.is-active, [aria-pressed="true"]):hover { background: color-mix(in srgb, var(--tui-accent) 22%, transparent); }
+/* Plein seulement si son dessin le supporte : une forme qui reste lisible une
+   fois remplie (épingle, étoile, cloche…). Les autres (une coche, un globe, un
+   clavier) deviendraient une tache : elles gardent leur trait sur le fond de
+   l'accent. La liste vit ici seulement, par nom Lucide (`lucide-<nom>`, la
+   classe des icônes du kit comme de celles d'Obsidian) ; l'action allumée
+   d'un onglet suit la même. */
+:is(:is(button, a).tui-icon-btn:is(.is-active, [aria-pressed="true"]), :is(button, a).tui-tab-action.is-on) svg:is(.lucide-bell, .lucide-book-open, .lucide-circle, .lucide-folder, .lucide-layers, .lucide-layout-grid, .lucide-moon, .lucide-pencil, .lucide-pin, .lucide-settings, .lucide-star, .lucide-sun, .lucide-user, .lucide-video) { fill: currentColor; }
+:is(button, a).tui-icon-btn svg { width: var(--tui-icon); height: var(--tui-icon); }
+/* Petit (28) : dans une barre d'office, l'action d'une rangée, d'une ligne de
+   menu ; jamais plus petit, ni son icône. */
+:is(button, a).tui-icon-btn.is-small, .tui-bar :is(button, a).tui-icon-btn { width: var(--tui-bar-ctl); height: var(--tui-bar-ctl); border-radius: var(--tui-radius-s); }
+/* Destructif (supprimer) : au survol, comme un bouton allumé mais du rouge :
+   l'icône rouge sur un fond léger de rouge. */
+:is(button, a).tui-icon-btn.is-danger:hover { background: color-mix(in srgb, var(--tui-danger) 14%, transparent); color: var(--tui-danger); }
+/* Suivi de sa touche (`tui-kbd`) : il s'élargit pour elle ; sans elle
+   (téléphone), il redevient un carré. */
+:is(button, a).tui-icon-btn.has-kbd { width: auto; gap: var(--tui-space-m); padding: 0 var(--tui-ctl-x); }
+@media (prefers-reduced-motion: reduce) { :is(button, a).tui-icon-btn { transition: none; } }
+
+/* --- Contrôle segmenté : un choix exclusif, le même partout (texte ou
+   icônes). Un rail gris ; le segment actif relevé : la surface relevée, un
+   filet et une ombre légère, sans changer de largeur. */
+.tui-segmented { display: inline-flex; gap: var(--tui-space-s); padding: var(--tui-space-s); border-radius: var(--tui-radius-m); background: var(--tui-hover); }
+.tui-segmented > button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--tui-space-s);
+  height: calc(var(--tui-ctl-h) - 2 * var(--tui-space-s)); min-width: calc(var(--tui-ctl-h) - 2 * var(--tui-space-s)); padding: 0 var(--tui-space-s);
+  border: 0; border-radius: var(--tui-radius-s); background: none; box-shadow: none; color: var(--tui-muted);
+  font: inherit; font-size: var(--tui-text-s); cursor: pointer; transition: background-color var(--tui-duration) ease, color var(--tui-duration) ease, box-shadow var(--tui-duration) ease;
+}
+.tui-segmented > button:hover { color: var(--tui-text); }
+.tui-segmented > button:is(.is-active, [aria-checked="true"]) { background: var(--tui-raised); color: var(--tui-accent); box-shadow: 0 0 0 1px var(--tui-line), 0 1px 2px rgba(0, 0, 0, .06); }
+.tui-segmented > button svg { width: var(--tui-icon-s); height: var(--tui-icon-s); }
+/* Petit : dans une barre d'office, ou à côté de petits contrôles ; son rail à
+   la hauteur d'un petit bouton (28), ses segments 4 px dedans (20). */
+:is(.tui-segmented.is-small, .tui-bar .tui-segmented) > button { height: calc(var(--tui-bar-ctl) - 2 * var(--tui-space-s)); min-width: calc(var(--tui-bar-ctl) - 2 * var(--tui-space-s)); padding: 0 var(--tui-space-m); }
+/* Un segment d'icône seule (nommé par `aria-label`) : carré, à toute taille */
+.tui-segmented > button[aria-label] { aspect-ratio: 1; padding-inline: 0; }
+
+/* --- Pastille : une petite action isolée et mineure (changer une version,
+   ouvrir un mot-clé), de l'allure d'un tag (même hauteur, même rayon, même
+   police) mais neutre : ni couleur ni point. Un bouton ou un lien, qui
+   s'éclaire au survol. Jamais un état (le tag), jamais une option qu'on
+   allume et éteint (le chip). Plate, sans ombre. */
+:is(span, button, a).tui-pill {
+  display: inline-flex; align-items: center; gap: var(--tui-space-s);
+  height: 20px; padding: 0 var(--tui-space-m); border: 0; border-radius: var(--tui-radius-s);
+  background: var(--tui-hover); box-shadow: none; color: var(--tui-muted);
+  font: inherit; font-size: var(--tui-text-xs); line-height: 1; white-space: nowrap; text-decoration: none;
+}
+button.tui-pill { cursor: pointer; }
+button.tui-pill:hover { background: var(--tui-active); color: var(--tui-text); }
+/* Une pastille qui ouvre un menu (une version et les autres) : `aria-haspopup`
+   et un chevron en dernier, qui se retourne tant que le menu est ouvert. */
+button.tui-pill[aria-haspopup] > svg:last-child { width: var(--tui-icon-s); height: var(--tui-icon-s); transition: transform var(--tui-duration) ease; }
+button.tui-pill[aria-expanded="true"] { background: var(--tui-active); color: var(--tui-text); }
+button.tui-pill[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { button.tui-pill[aria-haspopup] > svg:last-child { transition: none; } }
+
+/* --- Rangée : un élément de liste. Le survol couvre toute la rangée ; ses
+   actions vivent à son bout, montrées au survol ou au focus, sans réserver
+   leur place : au repos, ce qui se lit au bout (une date, une épingle)
+   touche la marge du contenu ; au survol, les actions prennent sa place et
+   il s'efface. Dans une liste à 8 px de marge, son texte retombe à 16 px. */
+.tui-row { position: relative; padding: var(--tui-space-m); border-radius: var(--tui-radius-s); transition: background-color var(--tui-duration) ease; }
+.tui-row:hover, .tui-row.is-current { background: var(--tui-hover); }
+/* Choisie (celle que montre un aperçu) : distincte du survol, et qui le reste. */
+.tui-row.is-selected, .tui-row.is-selected:hover { background: var(--tui-active); }
+/* Bord à bord, dans une liste qui remplit sa zone (sans marge autour, sans
+   écart entre rangées) : survol et choix couvrent toute la largeur, sans
+   coins arrondis, plutôt qu'une carte posée sur le fond ; le contenu reste
+   à 16 px du bord. */
+.tui-row.is-flush { border-radius: 0; padding-inline: var(--tui-gutter); }
+.tui-row-icon { display: inline-flex; flex: none; color: var(--tui-muted); }
+.tui-row-icon > :is(svg, img, span) { width: var(--tui-icon); height: var(--tui-icon); }
+.tui-row-label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tui-text); }
+.tui-row-line { position: relative; display: flex; align-items: center; gap: var(--tui-space-m); min-height: 24px; font-size: var(--tui-text-s); }
+.tui-row-actions { position: absolute; inset-block: 0; inset-inline-end: 0; display: flex; align-items: center; gap: var(--tui-space-s); opacity: 0; pointer-events: none; transition: opacity var(--tui-duration) ease; }
+.tui-row:is(:hover, :focus-within) .tui-row-actions { opacity: 1; pointer-events: auto; }
+/* Ce qui suit le nom s'efface sous les actions */
+.tui-row-line > .tui-row-label ~ :not(.tui-row-actions) { transition: opacity var(--tui-duration) ease; }
+.tui-row:is(:hover, :focus-within) .tui-row-line:has(> .tui-row-actions) > .tui-row-label ~ :not(.tui-row-actions) { opacity: 0; }
+/* Sans survol (un écran tactile), les actions restent là, à leur place */
+@media (hover: none) { .tui-row-actions { position: static; margin-inline-start: auto; opacity: 1; pointer-events: auto; } }
+@media (prefers-reduced-motion: reduce) { .tui-row, .tui-row-actions, .tui-row-line > * { transition: none; } }
+
+/* --- Action dans le texte : un lien, sans fond ni bordure. */
+:is(button, a).tui-link-btn {
+  display: inline; height: auto; padding: 0; border: 0; border-radius: var(--tui-radius-s);
+  background: none; box-shadow: none; color: var(--tui-muted);
+  font: inherit; font-size: var(--tui-text-s); text-decoration-line: underline; text-decoration-color: transparent; text-underline-offset: .2em;
+  cursor: pointer; transition: color var(--tui-duration) ease, text-decoration-color var(--tui-duration) ease;
+}
+:is(button, a).tui-link-btn:hover { background: none; color: var(--tui-text); text-decoration-color: currentColor; }
+
+/* --- Lien : souligné, de la couleur du texte (jamais l'accent). */
+.tui-link { color: inherit; text-decoration-line: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: .2em; transition: text-decoration-color var(--tui-duration) ease; }
+.tui-link:hover { text-decoration-color: currentColor; }
+
+/* --- Date : une mention discrète, jamais un titre. */
+.tui-date { color: var(--tui-muted); font-size: var(--tui-text-s); white-space: nowrap; }
+
+/* --- Titre de section : sa ligne porte son action (« + »), à droite ;
+   8 px jusqu'au contenu. */
+.tui-section-head { display: flex; align-items: center; gap: var(--tui-space-m); min-height: var(--tui-ctl-h); margin-bottom: var(--tui-space-m); }
+.tui-section-head > :first-child { flex: 1; min-width: 0; margin: 0; font-size: var(--tui-text-m); font-weight: var(--tui-weight-semibold); color: var(--tui-text); }
+
+/* --- Vide : une phrase, centrée, atténuée. */
+.tui-empty { padding: var(--tui-space-xl) var(--tui-gutter); color: var(--tui-muted); font-size: var(--tui-text-m); text-align: center; }
+
+/* --- Touche : un raccourci, comme ceux de la palette de commandes ; sur un
+   bouton principal, il prend sa couleur. Sans clavier, il se tait. Ses
+   signes centrés sur leur hauteur de capitale (`text-box`), pas sur la
+   boîte de ligne de la police, qui les fait paraître bas. */
+.tui-kbd { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 18px; height: 18px; padding: 0 var(--tui-space-s); border-radius: var(--tui-radius-s); background: var(--tui-hover); color: var(--tui-muted); font-size: var(--tui-text-xs); font-weight: normal; line-height: 1; text-box: trim-both cap alphabetic; white-space: nowrap; }
+.is-primary .tui-kbd { background: color-mix(in srgb, currentColor 22%, transparent); color: inherit; }
+@media (hover: none) and (pointer: coarse) { .tui-kbd { display: none; } }
+
+/* --- Barre : une rangée attachée en haut (ou en bas) d'une zone, 36 px (`--tui-bar-h`). Deux
+   sortes de choses y vivent, qu'on ne confond jamais : les onglets, collés,
+   de toute sa hauteur et sans coins (tabs.css), et les actions, qui flottent :
+   plus petites que la barre de 8 px (`--tui-bar-ctl`), leurs coins arrondis. À gauche
+   ce qui décrit l'élément (`tui-bar-title` : son icône et son nom), à droite
+   ce qui agit. Jamais flottante elle-même.
+   La marge du contenu l'emporte : une barre posée sur un contenu (une liste,
+   un aperçu, une page) place ses contrôles à la marge de ce contenu
+   (`--tui-gutter`, 16) en haut et sur les côtés, le bord d'un contrôle sur le
+   texte dessous ; 8 px sous eux, pour que le texte de la première rangée
+   retombe à 16. Restent denses, 36 px, leurs actions à 4 px des bords : une
+   barre d'onglets, que ses onglets remplissent jusqu'au bord, et la barre du
+   haut d'une app (`is-top`), comme une barre de menu, onglets ou non : elle
+   n'est jamais une barre de contenu. */
+.tui-bar { display: flex; align-items: center; gap: var(--tui-space-s); padding: var(--tui-gutter) var(--tui-gutter) var(--tui-space-m); }
+.tui-bar:is(.is-top, :has(.tui-tabs)) { padding: var(--tui-space-s); }
+.tui-bar-title { display: flex; flex: 1; align-items: center; gap: var(--tui-space-m); min-width: 0; min-height: var(--tui-bar-ctl); color: var(--tui-text); font-size: var(--tui-text-m); font-weight: var(--tui-weight-medium); }
+.tui-bar:is(.is-top, :has(.tui-tabs)) .tui-bar-title { margin-inline-start: var(--tui-space-s); padding: 0 var(--tui-space-m); }
+.tui-bar-title > :last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tui-bar-title svg { flex: none; width: var(--tui-icon); height: var(--tui-icon); color: var(--tui-muted); }
+/* Ses actions y prennent d'office leur petite taille (`is-small`, 28 :
+   button.css, icon-button.css, segmented.css). */
+/* Dans une barre dense (d'onglets, ou du haut d'une app), ce qui se lit seulement (un tag, une date, un
+   état) n'a pas de marge intérieure, contrairement à un contrôle : en tête ou
+   en bout, il se place à 16 px du bord, comme le titre, au lieu de coller à
+   ses 4 px. Un groupe de contrôles (`role="group"` ou `"toolbar"`) reste un
+   contrôle. */
+.tui-bar:is(.is-top, :has(.tui-tabs)) > :first-child:not(button, a, input, select, .tui-tabs, .tui-segmented, .tui-slider, .tui-bar-title, [role="group"], [role="toolbar"]) { margin-inline-start: calc(var(--tui-space-l) - var(--tui-space-s)); }
+.tui-bar:is(.is-top, :has(.tui-tabs)) > :last-child:not(button, a, input, select, .tui-tabs, .tui-segmented, .tui-slider, .tui-bar-title, [role="group"], [role="toolbar"]) { margin-inline-end: calc(var(--tui-space-l) - var(--tui-space-s)); }
+/* La barre du haut d'une app porte son filet (le filet de zone,
+   edge.css) ; deux barres empilées, un filet entre elles (`tui-edge-b`
+   sur celle du haut). La dernière d'une pile, sur un contenu qui
+   défile, n'en a pas : le contenu se fond sous elle (fade.css, js/fade.js). */
+/* Une barre vide (rien à décrire, rien à faire) : ni place, ni filet */
+.tui-bar:empty { display: none; }
+.tui-bar.is-top { --tui-edge-b: 1px; }
+
+/* --- Menu : une liste à soi (jamais de <select>), chaque choix avec son
+   icône, une coche sur l'actuel. */
+.tui-menu { position: fixed; z-index: 30; min-width: 180px; max-height: min(420px, calc(100vh - 16px)); overflow: auto; display: flex; flex-direction: column; padding: var(--tui-space-s); border: 1px solid var(--tui-line); border-radius: var(--tui-radius-l); background: var(--tui-bg); color: var(--tui-text); box-shadow: var(--tui-shadow); font-family: var(--tui-font); }
+.tui-menu-item { display: flex; align-items: center; gap: var(--tui-space-m); width: 100%; min-height: var(--tui-ctl-h); padding: 0 var(--tui-space-m); border: 0; border-radius: var(--tui-radius-s); background: none; box-shadow: none; color: var(--tui-text); font: inherit; font-size: 13.5px; text-align: left; cursor: pointer; }
+.tui-menu-item:hover, .tui-menu-item:focus-visible { background: var(--tui-hover); box-shadow: none; outline: none; }
+.tui-menu-ico { display: inline-flex; flex: none; width: var(--tui-icon); height: var(--tui-icon); color: var(--tui-muted); }
+.tui-menu-ico > * { width: var(--tui-icon); height: var(--tui-icon); }
+.tui-menu-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tui-menu-check { display: inline-flex; flex: none; color: var(--tui-accent); width: var(--tui-icon); height: var(--tui-icon); margin-left: auto; }
+.tui-menu-check svg { display: block; }
+/* Un menu qui filtre : un champ en tête, sur le fond du survol. */
+.tui-menu-search { flex: none; height: var(--tui-ctl-h); margin-bottom: var(--tui-space-s); padding: 0 var(--tui-space-m); border: 0; border-radius: var(--tui-radius-s); background: var(--tui-hover); box-shadow: none; color: var(--tui-text); font: inherit; font-size: var(--tui-text-s); outline: none; }
+.tui-menu-search::placeholder { color: var(--tui-muted); }
+/* Rien ne reste sous le champ (aucun résultat) : son écart s'en va avec la liste. */
+.tui-menu:not(:has(> :not(.tui-menu-search):not([hidden]))) > .tui-menu-search { margin-bottom: 0; }
+.tui-menu [hidden] { display: none; }
+/* Le nom d'un groupe : petit, atténué, ne se choisit pas. */
+.tui-menu-head { padding: var(--tui-space-s) var(--tui-space-m); color: var(--tui-muted); font-size: var(--tui-text-xs); }
+.tui-menu-head:not(:first-child) { margin-top: var(--tui-space-s); }
+/* Ce qui suit le nom (le site d'un lien, un type) : juste après lui, atténué ;
+   rien d'aligné à droite qui bougerait. */
+.tui-menu-label:has(+ .tui-menu-sub) { flex: 0 1 auto; }
+.tui-menu-sub { flex: 0 10 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tui-muted); font-size: var(--tui-text-xs); }
+a.tui-menu-item { text-decoration: none; }
+/* Les actions d'une ligne : à son extrémité droite, au survol ou au focus,
+   sur le fond de son survol, par-dessus ce qui suit le nom. */
+.tui-menu-line { position: relative; display: flex; }
+.tui-menu-line:is(:hover, :focus-within) > .tui-menu-item { background: var(--tui-hover); }
+.tui-menu-actions { position: absolute; inset-block: 0; right: 0; display: flex; align-items: center; gap: var(--tui-space-s); padding: 0 var(--tui-space-s); border-radius: 0 var(--tui-radius-s) var(--tui-radius-s) 0; background: linear-gradient(var(--tui-hover), var(--tui-hover)), var(--tui-bg); opacity: 0; pointer-events: none; transition: opacity var(--tui-duration) ease; }
+.tui-menu-line:is(:hover, :focus-within) .tui-menu-actions { opacity: 1; pointer-events: auto; }
+.tui-menu-action { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--tui-bar-ctl); height: var(--tui-bar-ctl); padding: 0; border: 0; border-radius: var(--tui-radius-s); background: none; box-shadow: none; color: var(--tui-muted); cursor: pointer; }
+.tui-menu-action:is(:hover, :focus-visible) { background: var(--tui-active); color: var(--tui-text); outline: none; }
+.tui-menu-action > svg { width: var(--tui-icon); height: var(--tui-icon); }
+@media (hover: none) { .tui-menu-actions { opacity: 1; pointer-events: auto; } }
+@media (prefers-reduced-motion: reduce) { .tui-menu-actions { transition: none; } }
+
+/* --- Entrée : rien ne « pope », un nouvel élément arrive en fondu. */
+.tui-enter { animation: tui-enter var(--tui-duration) var(--tui-ease); }
+@keyframes tui-enter { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .tui-enter { animation: none; } }
+
+/* --- Onglets : changer de vue (js/tabs.js). Un seul onglet partout : franc,
+   de toute la hauteur de sa rangée, sans coins, l'actif allumé de l'accent,
+   sans changer de largeur. Dans une barre (`tui-bar`), la rangée traverse sa
+   marge : les onglets touchent le haut et le filet du bas ; les actions,
+   elles, flottent à 4 px (bar.css). La rangée tient sur une ligne : trop étroite,
+   les libellés deviennent des icônes (`is-compact`, posé par tabRow, le nom
+   dans son nom accessible) ; toujours trop étroite, elle défile, un fondu seulement du
+   côté où il reste des onglets (fade.css). Un onglet-menu (`aria-haspopup`) ouvre le menu des vues
+   d'une liste ouverte (un jour, une version). */
+.tui-tabs { display: flex; align-self: stretch; min-width: 0; min-height: var(--tui-ctl-h); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tui-tabs::-webkit-scrollbar { display: none; }
+/* In a bar, the row runs through its 4 px margin: the tabs are as tall as the bar (--tui-bar-h), even with nothing else in it */
+.tui-bar > .tui-tabs { flex: 1; min-height: var(--tui-bar-h); margin-block: calc(-1 * var(--tui-space-s)); }
+/* Nothing before (or after) the row: it starts (or ends) at the bar's edge, not 4 px in */
+.tui-bar > .tui-tabs:first-child { margin-inline-start: calc(-1 * var(--tui-space-s)); }
+.tui-bar > .tui-tabs:last-child { margin-inline-end: calc(-1 * var(--tui-space-s)); }
+:is(button, a).tui-tab { display: inline-flex; text-decoration: none; height: auto; min-height: 0; align-items: center; gap: var(--tui-space-m); flex: none; padding: 0 var(--tui-tab-x); border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--tui-muted); font: inherit; font-size: var(--tui-text-s); white-space: nowrap; cursor: pointer; transition: background-color var(--tui-duration) ease, color var(--tui-duration) ease; }
+:is(button, a).tui-tab:hover { background: var(--tui-hover); color: var(--tui-text); }
+/* Actif : comme un bouton-icône allumé, l'accent sur un fond léger de
+   l'accent, son icône remplie ; d'une teinte de l'accent, pas pleine, pour
+   que ses détails restent (un clavier plein ne serait qu'un rectangle). */
+:is(button, a).tui-tab:is([aria-selected="true"], .is-active) { background: color-mix(in srgb, var(--tui-accent) 14%, transparent); color: var(--tui-accent); }
+:is(button, a).tui-tab:is([aria-selected="true"], .is-active) :is(svg, .tui-tab-icon svg) { color: var(--tui-accent); fill: color-mix(in srgb, currentColor 22%, transparent); }
+:is(button, a).tui-tab:focus-visible { outline: none; box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--tui-ring) 60%, transparent); }
+/* Its icon: an svg, an image or a mask (.lu), or one wrapped in .tui-tab-icon (Obsidian's setIcon) */
+.tui-tab :is(svg, img, .lu) { flex: none; width: var(--tui-icon); height: var(--tui-icon); color: var(--tui-muted); }
+.tui-tab-icon { display: inline-flex; flex: none; }
+/* A tab's own action (validate, pin, close): a button right after the tab, inside the same background, the full
+   height of the row; the tab and its action light up together, and stay one block when selected */
+:is(button, a).tui-tab:has(+ .tui-tab-action) { padding-inline-end: var(--tui-space-s); }
+:is(button, a).tui-tab-action { display: inline-flex; align-items: center; justify-content: center; flex: none; height: auto; min-height: 0; padding: 0 var(--tui-space-m) 0 var(--tui-space-s); border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--tui-muted); cursor: pointer; transition: background-color var(--tui-duration) ease, color var(--tui-duration) ease; }
+:is(button, a).tui-tab-action > svg { width: var(--tui-icon); height: var(--tui-icon); }
+:is(button, a).tui-tab-action:hover { color: var(--tui-text); }
+:is(button, a).tui-tab:hover + .tui-tab-action, :is(button, a).tui-tab:has(+ .tui-tab-action:hover), :is(button, a).tui-tab:hover + :is(button, a).tui-tab-action { background: var(--tui-hover); }
+:is(button, a).tui-tab-action:hover { background: var(--tui-hover); }
+:is(button, a).tui-tab:is([aria-selected="true"], .is-active) + :is(button, a).tui-tab-action { background: color-mix(in srgb, var(--tui-accent) 14%, transparent); color: var(--tui-accent); }
+:is(button, a).tui-tab:is([aria-selected="true"], .is-active):has(+ .tui-tab-action:hover) { background: color-mix(in srgb, var(--tui-accent) 14%, transparent); }
+:is(button, a).tui-tab-action.is-on { color: var(--tui-accent); }
+:is(button, a).tui-tab-action:focus-visible { outline: none; box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--tui-ring) 60%, transparent); }
+/* A menu tab (`aria-haspopup`): a choice of view among an open list too long for tabs (a day, a version). The same tab,
+   its label the view shown in the text colour, a chevron at its end that turns while its menu (js/menu.js) is open */
+:is(button, a).tui-tab[aria-haspopup]:not([aria-selected="true"], .is-active) { color: var(--tui-text); }
+:is(button, a).tui-tab[aria-haspopup][aria-expanded="true"]:not([aria-selected="true"], .is-active) { background: var(--tui-hover); }
+:is(button, a).tui-tab[aria-haspopup] > svg:last-child { width: var(--tui-icon-s); height: var(--tui-icon-s); transition: transform var(--tui-duration) ease; }
+:is(button, a).tui-tab[aria-haspopup][aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
+.tui-tabs.is-compact :is(button, a).tui-tab[aria-haspopup] > svg:last-child:not(:first-child) { display: none; }
+/* Vertical (`is-vertical`): an app's main sidebar of sections, its tabs full width, one control high, square */
+.tui-tabs.is-vertical { flex-direction: column; overflow: visible; }
+.tui-tabs.is-vertical :is(button, a).tui-tab { justify-content: flex-start; width: 100%; min-height: var(--tui-bar-h); }
+/* Étroite : l'icône seule, dans un carré */
+.tui-tabs.is-compact :is(button, a).tui-tab { justify-content: center; aspect-ratio: 1; gap: 0; padding: 0; font-size: 0; }
+@media (prefers-reduced-motion: reduce) { :is(button, a):is(.tui-tab, .tui-tab-action), .tui-tab[aria-haspopup] > svg { transition: none; } }
+
+/* --- Toast (js/toast.js) : un court message, les couleurs inversées du
+   texte, en bas à gauche à 16 px des bords ; une barre du bas le remonte par
+   `--tui-toast-bottom`. Il monte en fondu, redescend en fondu. */
+.tui-toast { position: fixed; inset: auto auto var(--tui-toast-bottom, var(--tui-gutter)) var(--tui-toast-left, var(--tui-gutter)); z-index: 40; max-width: min(420px, calc(100vw - 2 * var(--tui-gutter))); margin: 0; padding: var(--tui-space-m) var(--tui-space-m); border: 0; border-radius: var(--tui-radius-m); background: var(--tui-text); color: var(--tui-bg); box-shadow: var(--tui-shadow); font: normal var(--tui-text-s)/1.4 var(--tui-font); overflow: visible; pointer-events: none; opacity: 0; transform: translateY(var(--tui-space-m)); transition: opacity var(--tui-duration) var(--tui-ease), transform var(--tui-duration) var(--tui-ease); }
+.tui-toast.is-on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .tui-toast { transition: none; transform: none; } }
+
+/* --- Boîte modale : un <dialog> natif (js/dialog.js), attaché à rien, la
+   seule chose qui flotte avec les menus. Sa barre est une `tui-bar` (son nom
+   à gauche, fermer à droite) ; son contenu, une zone à 16 px. Elle entre et
+   sort en fondu, le fond aussi. */
+.tui-dialog { max-width: calc(100vw - 2 * var(--tui-space-xl)); max-height: calc(100vh - 2 * var(--tui-space-xl)); padding: 0; border: 1px solid var(--tui-line); border-radius: var(--tui-radius-l); background: var(--tui-bg); color: var(--tui-text); box-shadow: var(--tui-shadow); font-family: var(--tui-font); opacity: 0; transform: translateY(var(--tui-space-m)); transition: opacity var(--tui-duration) var(--tui-ease), transform var(--tui-duration) var(--tui-ease), overlay var(--tui-duration) allow-discrete, display var(--tui-duration) allow-discrete; }
+.tui-dialog[open] { opacity: 1; transform: none; }
+.tui-dialog::backdrop { background: var(--tui-backdrop); opacity: 0; transition: opacity var(--tui-duration) ease, overlay var(--tui-duration) allow-discrete, display var(--tui-duration) allow-discrete; }
+.tui-dialog[open]::backdrop { opacity: 1; }
+@starting-style { .tui-dialog[open], .tui-dialog[open]::backdrop { opacity: 0; } .tui-dialog[open] { transform: translateY(var(--tui-space-m)); } }
+@media (prefers-reduced-motion: reduce) { .tui-dialog, .tui-dialog::backdrop { transition: none; transform: none; } }
+
+/* --- Étiquette d'état (tag) : un état qui doit se reconnaître d'un coup
+   d'œil (Public, Draft, Archive). Le fond teinté de sa couleur, un point de
+   sa couleur, le texte neutre, le petit rayon. La couleur est une donnée
+   (l'état), jamais un type ni une décoration : l'app dit quelle couleur va à
+   quel état (`data-color`). À côté, la pastille (`tui-pill`) est neutre et se
+   clique (une petite action). Un tag se lit, ne se clique pas :
+   changer un état passe par un menu ou un chip. */
+.tui-tag { --tui-tag: var(--tui-hue-gray); display: inline-flex; align-items: center; gap: var(--tui-space-s); max-width: 100%; height: 20px; padding: 0 var(--tui-space-m); border-radius: var(--tui-radius-s); background: color-mix(in srgb, var(--tui-tag) 22%, var(--tui-bg)); color: var(--tui-text); font-size: var(--tui-text-xs); line-height: 1; white-space: nowrap; }
+.tui-tag::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--tui-tag); }
+.tui-tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tui-tag[data-color="green"] { --tui-tag: var(--tui-hue-green); }
+.tui-tag[data-color="yellow"] { --tui-tag: var(--tui-hue-yellow); }
+.tui-tag[data-color="orange"] { --tui-tag: var(--tui-hue-orange); }
+.tui-tag[data-color="blue"] { --tui-tag: var(--tui-hue-blue); }
+.tui-tag[data-color="red"] { --tui-tag: var(--tui-hue-red); }
+.tui-tag[data-color="purple"] { --tui-tag: var(--tui-hue-purple); }
+.tui-tag[data-color="cyan"] { --tui-tag: var(--tui-hue-cyan); }
+.tui-tag[data-color="pink"] { --tui-tag: var(--tui-hue-pink); }
+
+/* --- Chip : une option qu'on allume ou éteint (un filtre, un drapeau), seule
+   ou en groupe (`tui-chips`, des options indépendantes : jamais un choix
+   exclusif, qui est un contrôle segmenté). Rond, plat, sans ombre ; éteint,
+   un filet et le texte atténué ; allumé, un fond léger de l'accent et l'accent ; recliquer
+   l'éteint. Un emplacement (`is-slot`) : la place d'une valeur à choisir
+   (« + Folder »), le filet en pointillé ; un clic ouvre le menu des valeurs,
+   et une fois choisie il devient un chip plein (son icône, son nom).
+   Un contrôle, pas une marque : à la hauteur des actions d'une barre (28),
+   quand tag et pastille, qui se lisent, font 20. */
+:is(button, a).tui-chip { display: inline-flex; text-decoration: none; align-items: center; gap: var(--tui-space-s); flex: none; height: var(--tui-bar-ctl); padding: 0 var(--tui-ctl-x); border: 1px solid var(--tui-line); border-radius: 999px; background: none; box-shadow: none; color: var(--tui-muted); font: inherit; font-size: var(--tui-text-s); line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color var(--tui-duration) ease, color var(--tui-duration) ease, border-color var(--tui-duration) ease; }
+:is(button, a).tui-chip:hover { background: var(--tui-hover); color: var(--tui-text); }
+:is(button, a).tui-chip:is([aria-pressed="true"], .is-on) { border-color: transparent; background: color-mix(in srgb, var(--tui-accent) 14%, transparent); color: var(--tui-accent); }
+:is(button, a).tui-chip.is-slot { border-style: dashed; }
+:is(button, a).tui-chip:disabled { opacity: .5; cursor: default; }
+:is(button, a).tui-chip > :is(svg, img, .lu) { flex: none; width: var(--tui-icon-s); height: var(--tui-icon-s); }
+/* Seul, un oui ou non (montrer les archives) : le chip porte un interrupteur
+   au bout (`role="switch"`, `aria-checked`, un `.tui-switch` : switch.css),
+   qui dit son état sans équivoque. En groupe, les chips restent sans. */
+:is(button, a).tui-chip[aria-checked="true"] { border-color: transparent; background: color-mix(in srgb, var(--tui-accent) 14%, transparent); color: var(--tui-accent); }
+.tui-chip > .tui-switch { margin-inline-start: var(--tui-space-s); }
+/* En groupe : côte à côte, 4 px entre deux */
+.tui-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tui-space-s); }
+@media (prefers-reduced-motion: reduce) { :is(button, a).tui-chip { transition: none; } }
+
+/* --- Interrupteur : le petit oui ou non dessiné au bout d'un contrôle qui
+   porte `role="switch"` (un chip seul, une ligne de réglage) ; son état vient
+   de l'`aria-checked` de ce contrôle. Éteint, un rail gris et un rond du fond ;
+   allumé, le rail de l'accent et un double cercle : un rond très atténué, un
+   point plein au centre. Décoratif (`aria-hidden`), le contrôle dit l'état ; ou
+   seul, un réglage oui ou non : l'interrupteur est lui-même le bouton
+   (`<button class="tui-switch" role="switch" aria-checked>`). */
+button.tui-switch { cursor: pointer; }
+:is(span, button).tui-switch { position: relative; padding: 0; border: 0; box-shadow: none; flex: none; width: 24px; height: 14px; border-radius: 999px; background: var(--tui-ring); transition: background-color var(--tui-duration) ease; }
+.tui-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--tui-bg); box-shadow: 0 1px 2px rgba(0, 0, 0, .2); transition: transform var(--tui-duration) var(--tui-ease), background var(--tui-duration) ease; }
+:is([aria-checked="true"] > .tui-switch, .tui-switch[aria-checked="true"]) { background: var(--tui-accent); }
+:is([aria-checked="true"] > .tui-switch, .tui-switch[aria-checked="true"])::after { transform: translateX(10px); background: radial-gradient(circle, var(--tui-bg) 0 2.5px, color-mix(in srgb, var(--tui-bg) 35%, transparent) 3px); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .tui-switch, .tui-switch::after { transition: none; } }

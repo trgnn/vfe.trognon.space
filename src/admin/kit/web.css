@@ -1,0 +1,14 @@
+/* trgnn-ds — ce qui ne vaut que sur le web (site, back-office, outils) :
+   des règles globales, jamais copiées dans Obsidian.
+
+   Barres de défilement : une seule allure partout, une pastille fine posée
+   sur le contenu, sans rail, visible pendant un défilement ou au survol de
+   la zone, qu'on peut saisir (js/ui.js, `overlayScrollbars`). Elle ne prend
+   aucune place ; elle ne touche jamais les bords : `--tui-scroll-inset` en
+   haut et en bas (`--tui-scroll-inset-start` / `-end` pour une zone). */
+:where(html, *) { scrollbar-width: none; }
+:where(html, *)::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.tui-scroll-thumb { position: fixed; z-index: 2147483000; width: 12px; border: 4px solid transparent; border-radius: 12px; background: var(--tui-line-hover); background-clip: padding-box; opacity: 0; transition: opacity .2s ease, background-color .15s ease; touch-action: none; }
+.tui-scroll-thumb.is-on { opacity: 1; }
+.tui-scroll-thumb:hover, .tui-scroll-thumb.is-dragging { background-color: var(--tui-faint); }
+@media (prefers-reduced-motion: reduce) { .tui-scroll-thumb { transition: none; } }

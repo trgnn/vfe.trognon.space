@@ -15,7 +15,7 @@ Live at https://vfe.trognon.space
 ```bash
 npm install
 npm run admin    # http://localhost:4340/admin/ — and a preview of the site at /, with the local images
-                 # (its footer links back to the back-office; Preview in the admin goes to the site)
+                 # (its footer links back to the back-office; the chevron at the top left of the admin goes to the site)
 ```
 
 - **Albums, Series**: create one, fill in its name, era and credits, then drop the masters (PNG, TIFF or JPEG) on its page. They're added in the natural order of their names (`shot (2)` before `shot (10)`), then drag them into place. The star marks a featured image.

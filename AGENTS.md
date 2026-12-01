@@ -17,7 +17,7 @@ src/
   cli.js                 back-office commands (admin, list, show, check, import, reencode, publish)
   core/model.js          the data's rules, pure (no file system)
   backoffice/            store (vfe.json), media (sharp), actions, publish, server
-  admin/                 the admin page (vanilla JS, same look as the trognon.space back-office)
+  admin/                 the admin page (vanilla JS) on the trgnn-ds kit: admin/kit/ is a copy written by the kit's sync.mjs, never edited here; admin.css holds only what the kit doesn't cover
 test/                    node --test, on temporary copies
 tools/media-sync.sh      mirrors site/assets/{album,series} to the R2 bucket (report, --apply)
 tools/tag-release.sh     bumps VFE_VERSION and tags a milestone

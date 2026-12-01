@@ -5,23 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Back-office · View From Elsewhere</title>
 <link rel="icon" type="image/png" href="/assets/icon.png">
+<script>
+  // The theme before the first paint (the kit's applyTheme takes over on load)
+  (() => {
+    let m = "system";
+    try { m = localStorage.getItem("layout-theme") || "system"; } catch {}
+    const dark = m === "dark" || (m !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.classList.add(dark ? "theme-dark" : "theme-light");
+  })();
+</script>
+<link rel="stylesheet" href="/admin/kit/tokens.css">
+<link rel="stylesheet" href="/admin/kit/components.css">
+<link rel="stylesheet" href="/admin/kit/web.css">
 <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
-<header class="bar">
-  <span class="brand"><img src="/assets/logo_short.png" alt="VFE"></span>
-  <nav class="tabs" role="tablist" aria-label="Sections">
-    <button role="tab" data-tab="album">Albums</button>
-    <button role="tab" data-tab="series">Series</button>
-    <button role="tab" data-tab="collection">Collections</button>
-    <button role="tab" data-tab="starred">Starred</button>
+<header class="tui-bar is-top bar">
+  <a class="tui-icon-btn" href="/" aria-label="Back to the site" id="back"></a>
+  <button type="button" class="tui-icon-btn" id="theme" aria-label="Theme" aria-haspopup="listbox" aria-expanded="false"></button>
+  <nav class="tui-tabs" role="tablist" aria-label="Sections" id="tabs">
+    <button type="button" class="tui-tab" role="tab" data-tab="album" data-icon="images">Albums</button>
+    <button type="button" class="tui-tab" role="tab" data-tab="series" data-icon="layers">Series</button>
+    <button type="button" class="tui-tab" role="tab" data-tab="collection" data-icon="folder">Collections</button>
+    <button type="button" class="tui-tab" role="tab" data-tab="starred" data-icon="star">Starred</button>
   </nav>
   <span class="status" id="status" aria-live="polite"></span>
-  <a class="out" href="/" target="_blank">Preview<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
-  <button class="btn primary" id="publish" type="button">Publish…</button>
+  <button type="button" class="tui-btn is-primary" id="publish">Publish…</button>
 </header>
 <main id="main"></main>
-<div class="toast" id="toast" role="alert" hidden></div>
 <script src="/admin/admin.js" type="module"></script>
 </body>
 </html>

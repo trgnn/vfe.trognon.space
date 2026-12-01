@@ -1,0 +1,95 @@
+/* trgnn-ds — les réglages communs (v3, 30 novembre 2026).
+   Les règles d'où ils viennent : le skill trgnn-ds, dans mon vault.
+   Ce fichier ne pose que des variables, sur
+   `:root` et les classes de thème (`theme-light` / `theme-dark`, posées par
+   js/ui.js sur le web, par Obsidian dans Obsidian) : il ne style rien. */
+
+:root {
+  /* Espacement : une seule échelle, aucune autre valeur pour un écart. */
+  /* 4 à l'intérieur d'un contrôle ou entre deux lignes, 8 la marge d'une
+     rangée de contrôles et l'écart entre éléments, 16 la marge d'une zone de
+     contenu, 24 entre deux sections. */
+  --tui-space-s: 4px; --tui-space-m: 8px; --tui-space-l: 16px; --tui-space-xl: 24px;
+  /* Un contrôle : 32 px de haut, 8 px de part et d'autre et entre icône et
+     libellé. Une marge de contenu : 16 px. */
+  --tui-ctl-h: 32px; --tui-ctl-x: var(--tui-space-m); --tui-gutter: var(--tui-space-l);
+  /* La ligne d'une tête de carte : 24 px. Pas un contrôle : un contrôle n'est
+     jamais plus petit que l'action d'une barre (`--tui-bar-ctl`). */
+  --tui-ctl-s: 24px;
+  /* Une barre : 36 px, la hauteur des onglets d'Obsidian (dans Obsidian, la
+     sienne : css/obsidian.css) ; ses actions flottent à 4 px de ses bords. */
+  --tui-bar-h: 36px; --tui-bar-ctl: calc(var(--tui-bar-h) - 2 * var(--tui-space-s));
+  /* Un onglet : un peu plus d'air sur les côtés qu'un contrôle (une taille,
+     comme sa hauteur, pas un écart de l'échelle). */
+  --tui-tab-x: 12px;
+  --tui-icon: 16px; --tui-icon-s: 14px;
+  --tui-radius-s: 4px; --tui-radius-m: 6px; --tui-radius-l: 8px;
+  --tui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+  --tui-text-xs: 12px; --tui-text-s: 13px; --tui-text-m: 14px;
+  --tui-weight-medium: 500; --tui-weight-semibold: 600;
+  --tui-duration: 160ms; --tui-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+/* Un seul clair et un seul sombre pour tous les outils. Survol et choisi :
+   des gris neutres, le survol à moitié du choisi, pour qu'on les distingue ;
+   jamais une teinte d'accent. */
+:root, .theme-light {
+  --tui-bg: #ffffff; --tui-bg-alt: #fafafa; --tui-panel: #f6f6f6; --tui-panel-alt: #fbfbfb;
+  --tui-line: #e3e3e3; --tui-line-hover: #d4d4d4; --tui-ring: #bababa;
+  --tui-hover: rgba(0, 0, 0, 0.045); --tui-active: rgba(0, 0, 0, 0.09);
+  /* Une surface relevée sur un rail (le segment actif) : plus claire que le rail, en clair comme en sombre. */
+  --tui-raised: #ffffff;
+  /* Texte, atténué (le secondaire, à 4,5:1 au moins), pâle : jamais du texte
+     (un repère, la pastille de défilement survolée). */
+  --tui-text: #222222; --tui-muted: #666666; --tui-faint: #ababab;
+  --tui-code: #f7f7f7; --tui-danger: var(--tui-hue-red); --tui-backdrop: rgba(0, 0, 0, .3);
+  /* Le schéma des contrôles natifs (champs, barres de défilement) : `color-scheme: var(--tui-scheme)` sur ce qui suit le thème, quand la page en contient qui ne le suit pas (un prototype). */
+  --tui-scheme: light;
+  /* Les teintes : la palette commune du vault (snippets palette.css et
+     palette-adaptive.css, la variante lisible de chaque thème), la même
+     qu'Obsidian et les sélecteurs de couleur des plugins ; `sync.mjs --check`
+     signale tout écart. Une donnée (l'état d'un tag, la couleur d'une carte),
+     jamais une décoration. */
+  /* L'accent des outils : la couleur du texte, sauf choix de l'app (`data-accent`, plus bas) ; dans Obsidian, celui du thème. */
+  --tui-accent: var(--tui-text);
+  --tui-hue-gray: #6b6b6b; --tui-hue-green: #3b8462; --tui-hue-yellow: #9d6e04; --tui-hue-orange: #b85e02; --tui-hue-blue: #2d7dae; --tui-hue-red: #cb4c47; --tui-hue-purple: #8657f0; --tui-hue-cyan: #1d8480; --tui-hue-pink: #c04c8e;
+  --tui-shadow: 0 8px 24px rgba(0, 0, 0, .12), 0 2px 6px rgba(0, 0, 0, .06);
+}
+.theme-dark {
+  --tui-bg: #1e1e1e; --tui-bg-alt: #242424; --tui-panel: #262626; --tui-panel-alt: #1e1e1e;
+  --tui-line: #363636; --tui-line-hover: #474747; --tui-ring: #5c5c5c;
+  --tui-hover: rgba(255, 255, 255, 0.06); --tui-active: rgba(255, 255, 255, 0.12);
+  --tui-raised: #383838;
+  --tui-text: #dadada; --tui-muted: #a6a6a6; --tui-faint: #6e6e6e;
+  --tui-code: #262626; --tui-danger: var(--tui-hue-red); --tui-backdrop: rgba(0, 0, 0, .5);
+  --tui-scheme: dark;
+  --tui-hue-gray: #858584; --tui-hue-green: #4b9370; --tui-hue-yellow: #d49b32; --tui-hue-orange: #e5780b; --tui-hue-blue: #3d8cbd; --tui-hue-red: #dc5b55; --tui-hue-purple: #9468ff; --tui-hue-cyan: #3a9a96; --tui-hue-pink: #d15b9d;
+  --tui-shadow: 0 8px 24px rgba(0, 0, 0, .4), 0 2px 6px rgba(0, 0, 0, .25);
+}
+/* Emplacements qu'un flavour remplit (`flavors/<nom>/`) : le rayon d'une
+   carte et celui d'une feuille posée par-dessus la page. Par défaut, celui
+   d'un menu ou d'une boîte (8). */
+:root { --tui-card-radius: var(--tui-radius-l); --tui-sheet-radius: var(--tui-radius-l); }
+/* Le texte sur un aplat de couleur : clair ou foncé selon la clarté de
+   l'aplat, calculé par le navigateur pour toute couleur et tout thème
+   (`calc(… * infinity)` pousse la luminosité à 0 ou à 1, seuil 0.68 : sous
+   lui le clair l'emporte, au-dessus le foncé), un peu teinté de l'aplat.
+   L'accent a le sien (`--tui-on-accent`) ; un élément de classe `tui-fill`
+   pose sa couleur dans `--tui-fill` et ses enfants lisent `--tui-on-fill`. */
+:root { --tui-on-accent: color-mix(in oklch, var(--tui-accent) 14%, oklch(from var(--tui-accent) calc((0.68 - l) * infinity) 0 h)); }
+.tui-fill { --tui-on-fill: color-mix(in oklch, var(--tui-fill) 14%, oklch(from var(--tui-fill) calc((0.68 - l) * infinity) 0 h)); }
+/* L'accent, au choix de l'app (`data-accent` sur <html>, ou sur un élément
+   pour lui seul) : la couleur du texte par défaut (`text`), ou l'une de
+   quatre teintes vives, réglées pour le clair et le sombre. Il colore
+   tout état allumé d'un contrôle (onglet, bouton-icône, chip, segment, coche
+   d'un menu, interrupteur, curseur) et l'action principale ; jamais une
+   ligne choisie (gris neutre), un lien ni un tag. */
+[data-accent="text"] { --tui-accent: var(--tui-text); }
+[data-accent="blue"] { --tui-accent: #2f6fde; }
+[data-accent="purple"] { --tui-accent: #7c5cdb; }
+[data-accent="pink"] { --tui-accent: #e0357f; }
+[data-accent="green"] { --tui-accent: #23905a; }
+:is(.theme-dark[data-accent="blue"], .theme-dark [data-accent="blue"]) { --tui-accent: #6c9cf0; }
+:is(.theme-dark[data-accent="purple"], .theme-dark [data-accent="purple"]) { --tui-accent: #a48cf0; }
+:is(.theme-dark[data-accent="pink"], .theme-dark [data-accent="pink"]) { --tui-accent: #f06aa6; }
+:is(.theme-dark[data-accent="green"], .theme-dark [data-accent="green"]) { --tui-accent: #4cc285; }
